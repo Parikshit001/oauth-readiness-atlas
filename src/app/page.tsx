@@ -122,7 +122,7 @@ export default function OAuthReadinessAtlas() {
       } else {
         url.searchParams.set("app", guide.id);
         const encoded = encodeCustomGuide(guide);
-        if (encoded && encoded.length < 6000) {
+        if (encoded) {
           url.searchParams.set("custom", encoded);
         }
       }
