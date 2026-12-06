@@ -9,7 +9,7 @@ A developer workbench for checking what it actually takes to set up and get appr
 
 1. **Clone and install dependencies:**
    ```bash
-   git clone [https://github.com/Parikshit001/oauth-readiness-atlas.git](https://github.com/Parikshit001/oauth-readiness-atlas.git)
+   git clone https://github.com/Parikshit001/oauth-readiness-atlas.git
    cd oauth-readiness-atlas
    npm install
 
