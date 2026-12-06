@@ -15,7 +15,6 @@ import {
   Loader2,
   Search,
   Share2,
-  Sparkles,
   User,
 } from "lucide-react";
 import { CURATED_APPS } from "@/data/apps";
@@ -143,9 +142,9 @@ export default function OAuthReadinessAtlas() {
       handleSelectGuide(existing);
       setLiveTrace([
         {
-          step: "Catalog Hit",
+          step: "Catalog",
           status: "success",
-          detail: `Loaded benchmark guide for ${existing.name} (${existing.verificationStatus}).`,
+          detail: `Loaded benchmark guide for ${existing.name}.`,
         },
       ]);
       return;
@@ -158,7 +157,7 @@ export default function OAuthReadinessAtlas() {
       {
         step: "Probing",
         status: "info",
-        detail: `Checking /.well-known/oauth-authorization-server and official docs for "${trimmed}"...`,
+        detail: `Checking /.well-known/oauth-authorization-server and docs for "${trimmed}"...`,
       },
     ]);
 
@@ -240,33 +239,34 @@ export default function OAuthReadinessAtlas() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top Command Bar */}
-      <header className="border-b border-slate-200/90 bg-white">
+      {/* Header */}
+      <header className="border-b border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="px-2 py-1 text-[11px] font-mono font-semibold tracking-wider bg-slate-900 text-white rounded">
-                OAUTH ATLAS
-              </span>
-              <div>
+            <div>
+              <div className="flex items-center gap-2.5">
                 <h1 className="text-base font-bold tracking-tight text-slate-900">
-                  OAuth Setup &amp; Approval Readiness
+                  OAuth Readiness Atlas
                 </h1>
-                <p className="text-xs text-slate-500">
-                  6 verified benchmark connectors (100-app catalog model) + live discovery agent
-                </p>
+                <span className="text-xs text-slate-400">/</span>
+                <span className="text-xs text-slate-500">
+                  Provider OAuth Setup &amp; Review Guide
+                </span>
               </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Compare setup effort, provider approval queues, and Agent vs. Human steps across apps.
+              </p>
             </div>
 
             <div className="flex-1 max-w-xl">
               <form onSubmit={handleInvestigateSubmit} className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Sparkles className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={investigateQuery}
                     onChange={(e) => setInvestigateQuery(e.target.value)}
-                    placeholder="Enter any app name or domain to investigate live..."
+                    placeholder="Check an unfamiliar app or domain (e.g. airtable.com)..."
                     className="w-full pl-8 pr-3 py-1.5 text-sm bg-[#F8F8F7] border border-slate-300 rounded focus:outline-none focus:border-slate-900 focus:bg-white"
                     disabled={isInvestigating}
                   />
@@ -279,26 +279,26 @@ export default function OAuthReadinessAtlas() {
                   {isInvestigating ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Probing...
+                      Checking...
                     </>
                   ) : (
                     <>
-                      Investigate
+                      Inspect App
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>
               </form>
 
-              <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500">
-                <span>Try live:</span>
+              <div className="flex items-center gap-2.5 mt-1.5 text-[11px] text-slate-500">
+                <span>Examples:</span>
                 {QUICK_SAMPLE_APPS.map((sample) => (
                   <button
                     key={sample}
                     type="button"
                     disabled={isInvestigating}
                     onClick={() => runInvestigation(sample)}
-                    className="font-mono text-slate-700 hover:text-slate-900 underline underline-offset-2 disabled:opacity-50"
+                    className="text-slate-700 hover:text-slate-900 underline underline-offset-2 disabled:opacity-50"
                   >
                     {sample}
                   </button>
@@ -316,13 +316,10 @@ export default function OAuthReadinessAtlas() {
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] uppercase text-slate-400">
-                    Trace
-                  </span>
                   {liveTrace.map((t, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-700"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 text-slate-700"
                     >
                       {t.status === "success" ? (
                         <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
@@ -344,11 +341,11 @@ export default function OAuthReadinessAtlas() {
       {/* Main Split Workbench */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Navigation Index */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-white border border-slate-200/90 rounded-md overflow-hidden">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-white border border-slate-200 rounded-md overflow-hidden">
           <div className="p-3 border-b border-slate-100 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-500">
-                Connectors ({apps.length})
+              <span className="text-xs font-semibold text-slate-700">
+                App Catalog ({apps.length})
               </span>
             </div>
 
@@ -358,7 +355,7 @@ export default function OAuthReadinessAtlas() {
                 type="text"
                 value={catalogSearch}
                 onChange={(e) => setCatalogSearch(e.target.value)}
-                placeholder="Filter connectors..."
+                placeholder="Filter apps..."
                 className="w-full pl-8 pr-2.5 py-1 text-xs bg-[#F8F8F7] border border-slate-200 rounded focus:outline-none focus:border-slate-400"
               />
             </div>
@@ -368,10 +365,11 @@ export default function OAuthReadinessAtlas() {
                 <button
                   key={level}
                   onClick={() => setDifficultyFilter(level)}
-                  className={`py-1 text-[11px] font-medium rounded transition-colors ${difficultyFilter === level
+                  className={`py-1 text-[11px] font-medium rounded transition-colors ${
+                    difficultyFilter === level
                       ? "bg-slate-900 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                    }`}
+                  }`}
                 >
                   {level}
                 </button>
@@ -388,29 +386,32 @@ export default function OAuthReadinessAtlas() {
                 <button
                   key={app.id}
                   onClick={() => handleSelectGuide(app)}
-                  className={`w-full text-left px-3.5 py-2.5 transition-colors flex flex-col gap-1 ${isSelected
+                  className={`w-full text-left px-3.5 py-2.5 transition-colors flex flex-col gap-1 ${
+                    isSelected
                       ? "bg-slate-900 text-white"
                       : "hover:bg-slate-50 text-slate-900"
-                    }`}
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-xs truncate">{app.name}</span>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${isSelected
+                      className={`text-[10px] font-medium px-1.5 py-0.5 rounded border shrink-0 ${
+                        isSelected
                           ? "bg-slate-800 text-slate-200 border-slate-700"
                           : getDifficultyColor(app.difficulty)
-                        }`}
+                      }`}
                     >
                       {app.difficulty}
                     </span>
                   </div>
                   <div
-                    className={`flex items-center justify-between text-[11px] ${isSelected ? "text-slate-400" : "text-slate-500"
-                      }`}
+                    className={`flex items-center justify-between text-[11px] ${
+                      isSelected ? "text-slate-400" : "text-slate-500"
+                    }`}
                   >
                     <span className="truncate">{app.category}</span>
                     {isLive && (
-                      <span className="font-mono text-[10px] text-sky-400">LIVE</span>
+                      <span className="text-[10px] font-medium text-sky-400">Live</span>
                     )}
                   </div>
                 </button>
@@ -419,8 +420,8 @@ export default function OAuthReadinessAtlas() {
           </div>
         </aside>
 
-        {/* Right Editorial Guide Sheet */}
-        <article className="lg:col-span-8 xl:col-span-9 bg-white border border-slate-200/90 rounded-md divide-y divide-slate-200/80">
+        {/* Right Guide Sheet */}
+        <article className="lg:col-span-8 xl:col-span-9 bg-white border border-slate-200 rounded-md divide-y divide-slate-200/80">
           {/* Section 1: Title, Triage Strip & Actions */}
           <div className="p-6">
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -430,13 +431,13 @@ export default function OAuthReadinessAtlas() {
                     {selectedGuide.name}
                   </h2>
                   <span
-                    className={`text-xs font-mono font-medium px-2 py-0.5 rounded border ${getDifficultyColor(
+                    className={`text-xs font-medium px-2 py-0.5 rounded border ${getDifficultyColor(
                       selectedGuide.difficulty
                     )}`}
                   >
                     {selectedGuide.difficulty}
                   </span>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                     {selectedGuide.verificationStatus}
                   </span>
                 </div>
@@ -498,10 +499,10 @@ export default function OAuthReadinessAtlas() {
               </div>
             </div>
 
-            {/* Clean Inline Key-Value Triage Bar (No Nested Cards) */}
-            <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6 pt-5 border-t border-slate-100 text-xs">
+            {/* Clean 4-Column Triage Strip */}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mt-6 pt-5 border-t border-slate-100 text-xs">
               <div>
-                <dt className="font-mono uppercase text-[10px] tracking-wider text-slate-400">
+                <dt className="text-[11px] font-medium text-slate-500">
                   Setup Effort
                 </dt>
                 <dd className="font-semibold text-slate-900 mt-0.5 text-sm">
@@ -509,41 +510,51 @@ export default function OAuthReadinessAtlas() {
                 </dd>
               </div>
               <div>
-                <dt className="font-mono uppercase text-[10px] tracking-wider text-slate-400">
+                <dt className="text-[11px] font-medium text-slate-500">
                   Approval Wait
                 </dt>
-                <dd className="font-semibold text-slate-900 mt-0.5 text-sm">
+                <dd className="font-semibold text-slate-900 mt-0.5 text-sm leading-snug">
                   {selectedGuide.approvalWait}
                 </dd>
               </div>
               <div>
-                <dt className="font-mono uppercase text-[10px] tracking-wider text-slate-400">
+                <dt className="text-[11px] font-medium text-slate-500">
                   Execution Split
                 </dt>
                 <dd className="font-semibold text-slate-900 mt-0.5 text-sm">
                   {agentStepCount} Agent · {humanStepCount} Human
                 </dd>
               </div>
-              <div className="mt-4 pl-3 border-l-2 border-slate-900 text-xs text-slate-600 leading-relaxed space-y-1">
-                <p>
-                  <strong className="text-slate-900">Connection Model &amp; Managed vs. Custom: </strong>
-                  A provider OAuth app binds your <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">Client ID</code> to every end-user connection token (migrating from Composio-managed OAuth to a custom app later forces existing users to re-authenticate).
-                </p>
-                <p>{selectedGuide.composioManagedNote.whenToUseCustom}</p>
+              <div>
+                <dt className="text-[11px] font-medium text-slate-500">
+                  Managed OAuth
+                </dt>
+                <dd className="font-semibold text-slate-900 mt-0.5 text-sm">
+                  {selectedGuide.composioManagedNote.available
+                    ? "Available for Dev"
+                    : "Custom App Required"}
+                </dd>
               </div>
-
             </dl>
 
-            <p className="mt-4 pl-3 border-l-2 border-slate-900 text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900">When to build custom vs. managed: </strong>
-              {selectedGuide.composioManagedNote.whenToUseCustom}
-            </p>
+            {/* Single Consolidated Connection Model & Managed vs Custom Callout */}
+            <div className="mt-5 pl-3.5 border-l-2 border-slate-900 text-xs text-slate-600 leading-relaxed space-y-1">
+              <p>
+                <strong className="text-slate-900">Connection Model &amp; Managed vs. Custom: </strong>
+                A provider OAuth app binds your{" "}
+                <code className="font-mono text-[11px] bg-slate-100 px-1 rounded">
+                  Client ID
+                </code>{" "}
+                to every end-user connection token (migrating from managed OAuth to a custom app later requires existing users to re-authenticate).
+              </p>
+              <p>{selectedGuide.composioManagedNote.whenToUseCustom}</p>
+            </div>
           </div>
 
-          {/* Section 2: Technical Specs & Blockers (2-Column Editorial Split) */}
+          {/* Section 2: Technical Specs & Blockers */}
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">
+              <h3 className="text-xs font-semibold text-slate-900">
                 Endpoints &amp; Callback Rules
               </h3>
 
@@ -588,7 +599,7 @@ export default function OAuthReadinessAtlas() {
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-slate-800 mb-1.5">
+                <div className="text-xs font-medium text-slate-700 mb-1.5">
                   Redirect URI Rules
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
@@ -600,12 +611,12 @@ export default function OAuthReadinessAtlas() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">
+              <h3 className="text-xs font-semibold text-slate-900">
                 Prerequisites &amp; Approval Blockers
               </h3>
 
               <div>
-                <div className="text-xs font-semibold text-slate-800 mb-1.5">
+                <div className="text-xs font-medium text-slate-700 mb-1.5">
                   Required Before Starting
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
@@ -616,7 +627,7 @@ export default function OAuthReadinessAtlas() {
               </div>
 
               <div className="pt-2">
-                <div className="text-xs font-semibold text-rose-800 mb-1.5">
+                <div className="text-xs font-medium text-rose-800 mb-1.5">
                   Common Blockers
                 </div>
                 <ul className="space-y-2 text-xs text-slate-700">
@@ -650,10 +661,11 @@ export default function OAuthReadinessAtlas() {
                   <button
                     key={owner}
                     onClick={() => setStepOwnerFilter(owner)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${stepOwnerFilter === owner
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+                      stepOwnerFilter === owner
                         ? "bg-white text-slate-900 shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
-                      }`}
+                    }`}
                   >
                     {owner === "All" ? "All" : `${owner} Only`}
                   </button>
@@ -674,30 +686,33 @@ export default function OAuthReadinessAtlas() {
                         [step.id]: !prev[step.id],
                       }))
                     }
-                    className={`py-3.5 transition-opacity cursor-pointer ${isDone ? "opacity-50" : ""
-                      }`}
+                    className={`py-3.5 transition-opacity cursor-pointer ${
+                      isDone ? "opacity-50" : ""
+                    }`}
                   >
                     <div className="flex items-start gap-3">
                       <input
                         type="checkbox"
                         checked={isDone}
-                        onChange={() => { }}
+                        onChange={() => {}}
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-900 cursor-pointer"
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
-                            className={`text-sm font-semibold ${isDone ? "line-through text-slate-500" : "text-slate-900"
-                              }`}
+                            className={`text-sm font-semibold ${
+                              isDone ? "line-through text-slate-500" : "text-slate-900"
+                            }`}
                           >
                             {index + 1}. {step.title}
                           </span>
                           <div className="flex items-center gap-2">
                             <span
-                              className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded ${isAgent
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded ${
+                                isAgent
                                   ? "bg-slate-900 text-white"
                                   : "bg-slate-100 text-slate-700"
-                                }`}
+                              }`}
                             >
                               {isAgent ? (
                                 <Bot className="w-3 h-3" />
@@ -730,7 +745,7 @@ export default function OAuthReadinessAtlas() {
 
           {/* Section 4: Evidence & Sources */}
           <div className="p-6 space-y-4">
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-semibold text-slate-900">
               Evidence &amp; Verification Status
             </h3>
 
@@ -773,8 +788,8 @@ export default function OAuthReadinessAtlas() {
                       </a>
                       <p className="text-slate-500 mt-0.5">{src.note}</p>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-500 shrink-0">
-                      [{src.status}]
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0 self-start sm:self-center">
+                      {src.status}
                     </span>
                   </div>
                 ))}
