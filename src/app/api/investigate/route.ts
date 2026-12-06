@@ -87,6 +87,33 @@ async function probeWellKnown(baseUrl: string): Promise<WellKnownResult> {
   return { found: false };
 }
 
+async function verifyUrl(
+  candidateUrl: string | undefined,
+  fallbackUrl: string
+): Promise<{ url: string; verified: boolean }> {
+  if (!candidateUrl || !/^https?:\/\//i.test(candidateUrl)) {
+    return { url: fallbackUrl, verified: false };
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch(candidateUrl, {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    // 200-299 = live page; 401/403 = valid login-gated portal
+    if (res.ok || res.status === 401 || res.status === 403) {
+      return { url: candidateUrl, verified: true };
+    }
+    return { url: fallbackUrl, verified: false };
+  } catch {
+    return { url: fallbackUrl, verified: false };
+  }
+}
+
 function extractJsonObject(rawText: string): Record<string, unknown> {
   const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1].trim() : rawText.trim();
@@ -174,7 +201,7 @@ Return ONLY a valid JSON object (no markdown fences or commentary before/after) 
     "available": true or false,
     "whenToUseCustom": "Concrete explanation of when a developer can use managed OAuth vs when they must create their own OAuth app."
   },
-  "developerPortalUrl": "Direct URL to create/manage OAuth apps",
+  "developerPortalUrl": "Root URL or official /docs URL for the developer portal",
   "authorizationUrl": "OAuth2 authorize endpoint URL (or 'Check developer portal — dynamic per workspace' if tenant-specific)",
   "tokenUrl": "OAuth2 token exchange endpoint URL",
   "callbackUrlRules": ["Rule 1 about HTTPS/localhost/wildcards", "Rule 2"],
@@ -205,10 +232,10 @@ Return ONLY a valid JSON object (no markdown fences or commentary before/after) 
 
 Rules for high evidence quality:
 - Never invent fake URLs. If an endpoint is tenant-specific or gated behind login, state that clearly in the field and in uncertainties.
+- NEVER guess deep sub-paths (such as /settings/developer/oauth-clients) for developerPortalUrl or sources unless confirmed in live metadata. Use the main root domain or /docs URL and explain the UI navigation path in the step instructions instead.
 - Include 3 to 5 steps clearly split between "Agent" (doc lookup, scope selection, manifest/URL prep, token test) and "Human" (portal login, app creation, privacy policy/review submission).
 - Be concrete and practical so a developer can follow this immediately.`;
 
-    // Try grounded search on active 2026 models first, then fall back to ungrounded synthesis if search quota is unavailable
     const attempts: Array<{ model: string; useSearch: boolean }> = [
       { model: "gemini-3.5-flash-lite", useSearch: true },
       { model: "gemini-3.8-flash", useSearch: true },
@@ -242,7 +269,6 @@ Rules for high evidence quality:
     const rawText = response.text || "";
     const parsed = extractJsonObject(rawText) as unknown as OAuthAppGuide;
 
-    // Extract live Google Search grounding citations if available
     const groundingChunks =
       response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
     const groundedSources: EvidenceSource[] = [];
@@ -282,16 +308,37 @@ Rules for high evidence quality:
       );
     }
 
+    const rootFallback = baseUrl || parsed.website || "https://google.com";
+    const portalCheck = await verifyUrl(parsed.developerPortalUrl, rootFallback);
+
+    const checkedSources: EvidenceSource[] = [];
+    for (const src of [...groundedSources, ...(parsed.sources || [])].slice(0, 6)) {
+      const check = await verifyUrl(src.url, rootFallback);
+      if (check.verified) {
+        checkedSources.push({ ...src, url: check.url });
+      }
+    }
+
+    if (checkedSources.length === 0) {
+      checkedSources.push({
+        label: `${parsed.name || cleanName} Official Site`,
+        url: rootFallback,
+        status: "Inferred",
+        note: "Deep documentation paths could not be verified automatically; navigate to Developer/API docs from the main site.",
+      });
+    }
+
     const finalGuide: OAuthAppGuide = {
       ...parsed,
       id: parsed.id || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: parsed.name || cleanName,
+      developerPortalUrl: portalCheck.url,
       authorizationUrl:
         wellKnown.authorizationEndpoint || parsed.authorizationUrl || "Verify in portal",
       tokenUrl: wellKnown.tokenEndpoint || parsed.tokenUrl || "Verify in portal",
       verificationStatus: "Live Agent Discovered (Verify in Portal)",
       uncertainties,
-      sources: [...groundedSources, ...(parsed.sources || [])].slice(0, 6),
+      sources: checkedSources,
     };
 
     trace.push({
@@ -299,7 +346,7 @@ Rules for high evidence quality:
         ? "3. Live Google Search & Synthesis"
         : "3. Documentation Synthesis",
       status: "success",
-      detail: `Generated structured guide for ${finalGuide.name} with ${finalGuide.sources.length} source(s) and explicit uncertainty flags.`,
+      detail: `Generated structured guide for ${finalGuide.name} with ${finalGuide.sources.length} verified source(s) and explicit uncertainty flags.`,
     });
 
     return NextResponse.json({ guide: finalGuide, trace });
