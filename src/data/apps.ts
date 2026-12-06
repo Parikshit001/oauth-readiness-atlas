@@ -298,7 +298,7 @@ export const CURATED_APPS: OAuthAppGuide[] = [
     verificationStatus: "Verified in Portal & Docs",
     testedNotes:
       "Verified in notion.so/my-integrations: new integrations default to Internal (no OAuth Client ID/Secret) until switched to Public with valid Privacy Policy and Terms URLs.",
-    uncainties: [
+    uncertainties: [
       "Public integrations can be tested immediately by workspace owners, while directory publishing review typically takes 3–7 business days.",
     ],
     sources: [
