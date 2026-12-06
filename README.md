@@ -68,4 +68,3 @@ When you integrate external apps into automated workflows or agents, setup is ra
 **Current limits:** Live discovery depends on public endpoints and public documentation; anything gated behind authenticated workspaces or paid review tiers still needs a human to confirm in the portal. Custom guides passed in URLs are stateless rather than stored in a database.
 
 **Scaling to 100 apps:** Use `/api/investigate` to draft structured entries in batches, have a human sanity-check high-use connectors against real portals, and re-check `.well-known` metadata and docs periodically so endpoint or policy changes don't go unnoticed.
-EOF
