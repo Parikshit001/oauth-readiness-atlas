@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 # OAuth Readiness Atlas
 
 - **Live Experience:** https://oauth-readiness-atlas-red.vercel.app/
