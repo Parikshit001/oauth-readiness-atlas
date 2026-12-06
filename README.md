@@ -21,6 +21,7 @@ cp .env.example .env.local
 
 
 Put your Google AI Studio key in `.env.local` as `GEMINI_API_KEY=...`. Keep `.env.local` out of git.
+
 3. **Start the dev server:**
 ```bash
 npm run dev
@@ -68,9 +69,3 @@ When you integrate external apps into automated workflows or agents, setup is ra
 
 **Scaling to 100 apps:** Use `/api/investigate` to draft structured entries in batches, have a human sanity-check high-use connectors against real portals, and re-check `.well-known` metadata and docs periodically so endpoint or policy changes don't go unnoticed.
 EOF
-
-```
-
-Once that pushes, check GitHub to confirm the clean render, upload `~/Desktop/composio-apm-submission.md` to the Google Form, and hit **Submit**.
-
-```
